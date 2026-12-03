@@ -82,14 +82,14 @@ function home(){
  const ss=loadSess();
  if(!canSave)h+=`<div class="warn">⚠ Браузер не разрешает сохранять данные (приватный режим или запрет). Прогресс пропадёт при закрытии вкладки. Пользуйся кнопкой «Код прогресса» внизу.</div>`;
  if(ss)h+=`<button class="b p" id="cont">▶ Продолжить: ${ss.mode=='exam'?'экзамен':'обучение'} <small>вопрос ${ss.i+1} из ${ss.Q.length}</small></button>`;
- h+=`<button class="b p" data-m="learn:all">▶ Учить вперемешку <small>с подсказкой</small></button><button class="b" data-m="learn:new">Только невыученные <small>${V.length-st.d.length}</small></button><button class="b" data-m="learn:err"${st.w.length?'':' disabled'}>Работа над ошибками <small>${st.w.length}</small></button>`;
+ h+=`<button class="b p" data-m="learn:all">▶ Учить вперемешку <small>с подсказкой</small></button><button class="b" data-m="learn:new">Только невыученные <small>${V.length-st.d.length}</small></button><button class="b" data-m="learn:done"${st.d.length?'':' disabled'}>Только выученные <small>${st.d.length}</small></button><button class="b" data-m="learn:err"${st.w.length?'':' disabled'}>Работа над ошибками <small>${st.w.length}</small></button>`;
  h+=`<h2>Экзамен без подсказок</h2><button class="b" data-m="exam:ПК:42">Рулевой <small>42 вопроса</small></button><button class="b" data-m="exam:М:45">Моторист <small>45 вопросов</small></button><button class="b" data-m="exam:all:999">Все вопросы сразу <small>${V.length}</small></button>`;
  h+=`<h2>По разделам</h2>`;
  SEC.forEach((t,k)=>{const ids=V.filter(i=>D[i].t==t),dn=ids.filter(i=>st.d.includes(i)).length;h+=`<button class="b sec" data-s="${k}"><span style="display:flex;justify-content:space-between;width:100%;gap:8px"><span>${t.replace(/^\([^)]*\)\s*/,'')}</span><small>${dn}/${ids.length}</small></span><span class="bar" style="width:100%"><i style="width:${dn/ids.length*100}%"></i></span></button>`});
  h+=`<h2>Ещё</h2><button class="b" id="cs">📘 Шпаргалка: тревоги, буи и огни</button><button class="b" id="tr">💾 Код прогресса: сохранить и перенести</button><button class="b g" id="rs">Сбросить прогресс</button>`;
  A.innerHTML=h;window.scrollTo(0,0);
  A.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const [m,s,n]=b.dataset.m.split(':');let ids;
-  if(m=='learn')ids=V.filter(i=>s=='all'||(s=='new'&&!st.d.includes(i))||(s=='err'&&st.w.includes(i)));
+  if(m=='learn')ids=V.filter(i=>s=='all'||(s=='new'&&!st.d.includes(i))||(s=='done'&&st.d.includes(i))||(s=='err'&&st.w.includes(i)));
   else ids=V.filter(i=>s=='all'||D[i].t.startsWith('('+s+')')).slice();
   if(!ids.length)return;ids=shuf(ids);if(n)ids=ids.slice(0,+n);start(ids,m)});
  A.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>start(shuf(V.filter(i=>D[i].t==SEC[b.dataset.s])),'learn'));
