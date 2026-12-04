@@ -18,7 +18,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)
 .b small{font-weight:500;color:var(--mut);font-size:13px}.b.p{background:var(--ac);color:var(--onac)}.b.p small{color:inherit;opacity:.8}.b:disabled{opacity:.45}.b.g{background:transparent;box-shadow:none;color:var(--mut);justify-content:center;font-weight:500}
 .sec{display:block}.bar{height:5px;border-radius:3px;background:var(--bd);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;margin:-6px 0 6px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
-.tr{display:flex;align-items:center;gap:10px}.x{border:0;background:var(--card);color:var(--tx);width:36px;height:36px;border-radius:12px;font-size:18px;box-shadow:var(--sh);cursor:pointer}.tr .n{font-weight:700}.tr .m{margin-left:auto;font-size:12px;color:var(--mut);background:var(--card);padding:4px 10px;border-radius:20px}
+.tr{display:flex;align-items:center;gap:10px}.x{border:0;background:var(--card);color:var(--tx);width:36px;height:36px;border-radius:12px;font-size:18px;box-shadow:var(--sh);cursor:pointer}.tr .n{font-weight:700}.tr .m{margin-left:auto;font-size:12px;color:var(--mut);background:var(--card);padding:4px 10px;border-radius:20px}.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--mut);padding:5px 2px 0}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}.legend .lgok{background:var(--ok)}.legend .lgno{background:var(--no)}
 .card{background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--sh);margin-bottom:12px}.chip{display:inline-block;font-size:12px;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);padding:3px 10px;border-radius:20px;margin-bottom:10px}
 .qi{background:#fff;border-radius:12px;padding:10px 12px}.qi img,.pi img{display:block;max-width:100%}.pi{margin-top:10px;border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in}.pi img{margin:0 auto}
 .hint{font-size:13px;color:var(--mut);margin:0 2px 8px}.warn{font-size:13px;background:#fff3c4;color:#5b4a00;border-radius:12px;padding:8px 10px;margin:0 0 10px}
@@ -112,7 +112,7 @@ function quiz(){
  const id=S.Q[S.i],d=D[id],a=S.A[S.i],n=S.Q.length,ex=S.mode=='exam',sh=S.rev||(!ex&&a.done);
  if(!S.O[S.i])S.O[S.i]=shuf(d.a.map((_,k)=>k));
  const nc=d.a.filter(x=>x[1]).length,last=S.i==n-1;
- let h=`<div class="top"><div class="tr"><button class="x" id="bk">✕</button><span class="n">${S.i+1} / ${n}</span><span class="m">${S.rev?'Разбор ошибок':ex?'Экзамен':'Обучение'}</span></div><div class="bar"><i style="width:${(S.i+(sh?1:0))/n*100}%"></i></div></div>`;
+ let h=`<div class="top"><div class="tr"><button class="x" id="bk">✕</button><span class="n">${S.i+1} / ${n}</span><span class="m">${S.rev?'Разбор ошибок':ex?'Экзамен':'Обучение'}</span></div><div class="legend"><span><i class="lgok"></i> Правильно</span><span><i class="lgno"></i> Ошибка</span></div><div class="bar"><i style="width:${(S.i+(sh?1:0))/n*100}%"></i></div></div>`;
  h+=`<div class="card"><span class="chip">${d.t.replace(/^\([^)]*\)\s*/,'')}</span><div class="qi"><img src="${d.q}"></div>${d.p?`<div class="pi" id="pi"><img src="${d.p}"></div>`:''}</div>`;
  if(d.tr)h+=`<div class="warn">В исходном скриншоте часть вариантов могла обрезаться.</div>`;
 
@@ -122,8 +122,7 @@ function quiz(){
   h+=`<button class="${cl}" data-k="${k}"><span class="l">${LT[pos]}</span><img src="${d.a[k][0]}"></button>`});
  if(sh)h+=`<button class="b" id="ask" style="justify-content:center">💡 ${okOf(d,a)?'Как это запомнить':'Объяснить и подсказать, как запомнить'}</button><div class="ex" id="exo"></div>`;
  h+=`<div class="ft"><div>`;
- if(ex||S.rev)h+=`<button class="b sq" id="pv"${S.i?'':' disabled'}>◀</button>${ex&&!S.rev?'<button class="b sq" id="gr">☰</button>':''}<button class="b p" id="go" style="flex:1">${S.rev?(last?'В меню':'Дальше ▶'):(last?'Завершить':'Дальше ▶')}</button>`;
- else h+=`<button class="b p" id="go" style="flex:1"${a.done||a.pk.length?'':' disabled'}>${a.done?(last?'Результат':'Дальше ▶'):'Проверить'}</button>`;
+ h+=`<button class="b sq" id="pv"${S.i?'':' disabled'}>◀</button><button class="b sq" id="gr">☰</button><button class="b p" id="go" style="flex:1"${(!ex&&!S.rev&&!a.done&&!a.pk.length)?' disabled':''}>${S.rev?(last?'В меню':'Дальше ▶'):ex?(last?'Завершить':'Дальше ▶'):a.done?(last?'Результат':'Дальше ▶'):'Проверить'}</button>`;
  h+=`</div></div>`;
  A.innerHTML=h;window.scrollTo(0,0);
  A.querySelectorAll('.an').forEach(b=>b.onclick=()=>{if(sh)return;const k=+b.dataset.k,i=a.pk.indexOf(k);if(nc==1&&!ex)a.pk=[k];else i<0?a.pk.push(k):a.pk.splice(i,1);if(ex)a.done=a.pk.length>0;
@@ -140,9 +139,9 @@ function quiz(){
   last?result():(S.i++,quiz());
  };
 }
-function grid(){let h='<b style="font-size:18px">Вопросы</b><div class="g">';S.Q.forEach((id,i)=>{h+=`<button class="${S.A[i].done?'a':''}${i==S.i?' c':''}" data-i="${i}">${i+1}</button>`});
- modal(h+'</div><button class="b p" style="justify-content:center" id="fz">Завершить экзамен</button><button class="b g" id="cz">Закрыть</button>');
- MO.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{S.i=+b.dataset.i;close();quiz()});$('#cz').onclick=close;$('#fz').onclick=finish}
+function grid(){let h='<b style="font-size:18px">Вопросы</b><div class="legend"><span><i class="lgok"></i> Правильно</span><span><i class="lgno"></i> Ошибка</span></div><div class="g">';S.Q.forEach((id,i)=>{const a=S.A[i],known=a.done&&!S.rev&&S.mode!='exam',cl=known?(okOf(D[id],a)?'o':'e'):'';h+=`<button class="${cl}${i==S.i?' c':''}" data-i="${i}">${i+1}</button>`});
+ modal(h+'</div>'+(S.mode=='exam'&&!S.rev?'<button class="b p" style="justify-content:center" id="fz">Завершить экзамен</button>':'')+'<button class="b g" id="cz">Закрыть</button>');
+ MO.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{S.i=+b.dataset.i;close();quiz()});$('#cz').onclick=close;if($('#fz'))$('#fz').onclick=finish}
 function finish(){const un=S.A.filter(a=>!a.done).length;if(un&&!confirm('Без ответа: '+un+'. Завершить?'))return;
  S.Q.forEach((id,i)=>{st.w=st.w.filter(x=>x!=id);st.d=st.d.filter(x=>x!=id);okOf(D[id],S.A[i])?st.d.push(id):st.w.push(id)});save();close();result()}
 function result(){
